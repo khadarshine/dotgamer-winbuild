@@ -11,18 +11,25 @@ on:
       identity_name: { description: 'Partner Center Package/Identity/Name', required: true }
       publisher: { description: 'Partner Center Package/Identity/Publisher (CN=...)', required: true }
       version: { description: 'MSIX version a.b.c.0', default: '1.0.0.0' }
-permissions: { contents: read }
+permissions:
+  contents: read
 jobs:
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-        with: { repository: 'khadarshine/${{ inputs.repo }}', ref: '${{ inputs.ref }}', token: '${{ secrets.GAME_READ_TOKEN }}', path: game }
+        with:
+          repository: khadarshine/${{ inputs.repo }}
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.GAME_READ_TOKEN }}
+          path: game
       - name: Let pub fetch the private dotkit repo
         shell: bash
         run: git config --global url."https://x-access-token:${{ secrets.GAME_READ_TOKEN }}@github.com/".insteadOf "https://github.com/"
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, flutter-version: '3.50.3' }
+        with:
+          channel: stable
+          flutter-version: '3.50.3'
       - name: Build
         shell: bash
         working-directory: game/${{ inputs.app_dir }}
@@ -37,4 +44,7 @@ jobs:
           flutter pub add --dev msix
           dart run msix:create --store --identity-name '${{ inputs.identity_name }}' --publisher '${{ inputs.publisher }}' --msix-version '${{ inputs.version }}' --output-path ../../../out --output-name '${{ inputs.repo }}'
       - uses: actions/upload-artifact@v4
-        with: { name: msix, path: out/*.msix, retention-days: 7 }
+        with:
+          name: msix
+          path: out/*.msix
+          retention-days: 7
