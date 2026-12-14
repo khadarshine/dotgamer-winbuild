@@ -47,7 +47,7 @@ jobs:
           flutter pub add --dev msix
           sed -i 's|^description:.*|description: "${{ inputs.description }}"|' pubspec.yaml
           LOGO=""; [ -n '${{ inputs.logo }}' ] && LOGO="--logo-path ${{ inputs.logo }}"
-          dart run msix:create $LOGO --display-name '${{ inputs.display_name }}' --store --identity-name '${{ inputs.identity_name }}' --publisher '${{ inputs.publisher }}' --version '${{ inputs.version }}' --output-path ../../../out --output-name '${{ inputs.repo }}' --publisher-display-name 'Dotdunia Technologies' --architecture x64 --languages en-us
+          dart run msix:create $LOGO --display-name '${{ inputs.display_name }}' --store --identity-name '${{ inputs.identity_name }}' --publisher '${{ inputs.publisher }}' --version '${{ inputs.version }}' --output-path ${{ github.workspace }}/out --output-name '${{ inputs.repo }}' --publisher-display-name 'Dotdunia Technologies' --architecture x64 --languages en-us
       - uses: actions/upload-artifact@v4
         with:
           name: msix
