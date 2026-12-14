@@ -42,7 +42,7 @@ jobs:
         working-directory: game/${{ inputs.app_dir }}
         run: |
           flutter pub add --dev msix
-          dart run msix:create --store --identity-name '${{ inputs.identity_name }}' --publisher '${{ inputs.publisher }}' --msix-version '${{ inputs.version }}' --output-path ../../../out --output-name '${{ inputs.repo }}'
+          dart run msix:create --store --identity-name '${{ inputs.identity_name }}' --publisher '${{ inputs.publisher }}' --version '${{ inputs.version }}' --output-path ../../../out --output-name '${{ inputs.repo }}' --publisher-display-name 'Dotdunia Technologies' --architecture x64 --languages en-us
       - uses: actions/upload-artifact@v4
         with:
           name: msix
