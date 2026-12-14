@@ -10,6 +10,7 @@ on:
       ref: { description: 'Branch or tag', default: main }
       identity_name: { description: 'Partner Center Package/Identity/Name', required: true }
       publisher: { description: 'Partner Center Package/Identity/Publisher (CN=...)', required: true }
+      logo: { description: 'Logo PNG path inside app folder, e.g. web/icons/Icon-512.png', default: '' }
       version: { description: 'MSIX version a.b.c.0', default: '1.0.0.0' }
 permissions:
   contents: read
@@ -42,7 +43,8 @@ jobs:
         working-directory: game/${{ inputs.app_dir }}
         run: |
           flutter pub add --dev msix
-          dart run msix:create --store --identity-name '${{ inputs.identity_name }}' --publisher '${{ inputs.publisher }}' --version '${{ inputs.version }}' --output-path ../../../out --output-name '${{ inputs.repo }}' --publisher-display-name 'Dotdunia Technologies' --architecture x64 --languages en-us
+          LOGO=""; [ -n '${{ inputs.logo }}' ] && LOGO="--logo-path ${{ inputs.logo }}"
+          dart run msix:create $LOGO --store --identity-name '${{ inputs.identity_name }}' --publisher '${{ inputs.publisher }}' --version '${{ inputs.version }}' --output-path ../../../out --output-name '${{ inputs.repo }}' --publisher-display-name 'Dotdunia Technologies' --architecture x64 --languages en-us
       - uses: actions/upload-artifact@v4
         with:
           name: msix
