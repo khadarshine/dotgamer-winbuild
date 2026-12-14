@@ -1,0 +1,40 @@
+# Public build-only repo "dotgamer-winbuild": builds a game for Windows on free GitHub Actions minutes.
+# Holds no game code and no store credentials. The private game repo is checked out at build time
+# with a read-only token (secret GAME_READ_TOKEN). Run by hand only; never on pull requests.
+name: Build Windows (MSIX)
+on:
+  workflow_dispatch:
+    inputs:
+      repo: { description: 'Game repo, e.g. dotgamer-digitedge', required: true }
+      app_dir: { description: 'App folder, e.g. apps/digitedge', required: true }
+      ref: { description: 'Branch or tag', default: main }
+      identity_name: { description: 'Partner Center Package/Identity/Name', required: true }
+      publisher: { description: 'Partner Center Package/Identity/Publisher (CN=...)', required: true }
+      version: { description: 'MSIX version a.b.c.0', default: '1.0.0.0' }
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: 'khadarshine/${{ inputs.repo }}', ref: '${{ inputs.ref }}', token: '${{ secrets.GAME_READ_TOKEN }}', path: game }
+      - name: Let pub fetch the private dotkit repo
+        shell: bash
+        run: git config --global url."https://x-access-token:${{ secrets.GAME_READ_TOKEN }}@github.com/".insteadOf "https://github.com/"
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '3.50.3' }
+      - name: Build
+        shell: bash
+        working-directory: game/${{ inputs.app_dir }}
+        run: |
+          [ -d windows ] || flutter create --platforms=windows .
+          flutter pub get
+          flutter build windows --release
+      - name: Package MSIX
+        shell: bash
+        working-directory: game/${{ inputs.app_dir }}
+        run: |
+          flutter pub add --dev msix
+          dart run msix:create --store --identity-name '${{ inputs.identity_name }}' --publisher '${{ inputs.publisher }}' --msix-version '${{ inputs.version }}' --output-path ../../../out --output-name '${{ inputs.repo }}'
+      - uses: actions/upload-artifact@v4
+        with: { name: msix, path: out/*.msix, retention-days: 7 }
